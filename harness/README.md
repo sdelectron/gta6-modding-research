@@ -109,7 +109,7 @@ earned in benchmarking. Measure your own card first.
 
 ## Tests
 
-`tests/` runs on invented fixtures only — no build files, no GPU, no live
+Run them directly — `python3 tests/test_claims_records.py`, `python3 tests/test_export_reconcile.py`, `python3 tests/test_traps_planted.py`. Don't use unittest discovery; the suites run at import and discovery reports a failure that isn't real. `tests/` runs on invented fixtures only — no build files, no GPU, no live
 ledger. All three suites pass (82 claim/record checks, export reconciliation
 fixtures, 107 trap/calibration checks). What isn't tested here: Ghidra scripts
 against a real project (no Ghidra on the publishing machine), the queue against

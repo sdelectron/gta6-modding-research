@@ -30,8 +30,7 @@ On Windows the library is `target\debug\synthetic_reference.dll`. The
 synthetic reference is a tiny library you compile yourself (an alignment
 function and a hash), standing in for "the binary I already trust." The
 clean run agrees on 14,189 and 5,027 cases. `--buggy` swaps in a
-candidate with a classic overflow bug, and the probe names nine
-counterexamples at the top of the range — the boundaries find it, the
+candidate with a classic overflow bug, and the probe counts nine discrepancies and names five of them at the top of the range — the boundaries find it, the
 random cases mostly don't, which is the lesson in miniature.
 
 ## Point it at your own library

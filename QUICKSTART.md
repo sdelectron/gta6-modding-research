@@ -37,7 +37,7 @@ cargo build --example probe_synthetic
 ./target/debug/examples/probe_synthetic ./target/debug/libsynthetic_reference.so --buggy
 ```
 
-On Windows the library is `target\debug\synthetic_reference.dll`. The clean run agrees on 14,189 and 5,027 cases and says "clean on these cases (that is all it means)." The buggy run exits nonzero and names nine counterexamples at the top of the range — the boundary grid finds the overflow, the random cases mostly don't.
+On Windows the library is `target\debug\synthetic_reference.dll`. The clean run agrees on 14,189 and 5,027 cases and says "clean on these cases (that is all it means)." The buggy run exits nonzero and counts nine discrepancies and names five counterexamples at the top of the range — the boundary grid finds the overflow, the random cases mostly don't.
 
 ## The audit harness
 
@@ -53,3 +53,5 @@ Running the harness for real needs more: Ghidra headless, a local OpenAI-compati
 ## What was verified, and what wasn't
 
 A clean-copy run on December 18, 2026 passed the toolkit tests and CLI examples offline, the probe build and both synthetic runs, the harness suites, and the Python tool tests. A GitHub Actions workflow for the same checks is prepared but not yet enabled, because the publishing credential lacks the workflow scope. No automated run can cover Ghidra scripts against a real project, the queue against a live model, Tidegrid in a game, or the Windows memory tests on Windows. Those limits are stated where the tools live, not buried here.
+
+One thing a curious reader will find, so it's stated here first: pointing `safety-scan` at the repository root reports 11 findings and fails. Every one is the decompiler-export header rule matching the harness code that defines, writes, or parses that header, plus synthetic fixtures. The gate is scoped to the toolkit; we didn't weaken the rule, because that header in a data file is exactly what it should catch.

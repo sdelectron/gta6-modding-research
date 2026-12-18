@@ -45,6 +45,6 @@ build needs a game restart.
 
 To convert your own flat scene, `tools/streets.py` samples a Y-up GLB onto
 a 2.30 × 5.50 m grid (numpy and trimesh required, versions pinned in
-`requirements.txt`), and `tools/trial_report.py` checks a local log
+`requirements.txt`; run `pip install -r requirements.txt` in a venv first, or the tests die on a missing trimesh), and `tools/trial_report.py` checks a local log
 against the plan. `tools/test_streets.py` runs the real plan and Lua
 against mock natives — useful for logic, no substitute for physics.
