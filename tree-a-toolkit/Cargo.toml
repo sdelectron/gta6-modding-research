@@ -1,0 +1,20 @@
+[workspace]
+resolver = "3"
+members = [
+    "crates/audit-core",
+    "crates/parity-verify",
+    "crates/mod-planner",
+    "crates/safety-gate",
+    "crates/audit-cli",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.88"
+publish = false
+license = "MIT OR Apache-2.0"
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+unused_must_use = "deny"

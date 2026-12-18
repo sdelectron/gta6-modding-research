@@ -1,0 +1,16 @@
+[package]
+name = "audit-cli"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+license.workspace = true
+
+[dependencies]
+audit-core = { path = "../audit-core" }
+parity-verify = { path = "../parity-verify" }
+mod-planner = { path = "../mod-planner" }
+safety-gate = { path = "../safety-gate" }
+
+[lints]
+workspace = true

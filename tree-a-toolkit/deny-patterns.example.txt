@@ -1,0 +1,6 @@
+# Copy to deny-patterns.local.txt (gitignored) and list YOUR private terms,
+# one per line: local directory names, target binary names, build digests,
+# usernames, absolute paths. Never commit the real list, and never encode
+# terms as string fragments in source — that hides them from grep, not readers.
+# example-private-dirname
+# example-binary-name
