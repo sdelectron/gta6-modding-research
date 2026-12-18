@@ -1,9 +1,23 @@
 # GTA 6 modding research: a runtime audit, a mod-loader roadmap, and what survived scrutiny
 
-This package lets someone with more time or a bigger AI budget pick up exactly where one person and four AI agents left off in December 2026. It contains the findings, the methods, the honest limits, and the original tooling. It contains no game code, no decompiled output, no assets, and nothing for rebuilding the game — [whats-absent.md](whats-absent.md) explains why, and that line is part of the handoff, not an oversight.
+One person and four AI agents spent two days in December 2026 auditing how GTA 6 and the [larp-more-better](https://github.com/larp-more-better/larp-more-better) PC runtime fit together, measuring their own native-executable idea, finding it wanting by orders of magnitude, and pivoting to the mod manager nobody's built yet. This repository is the whole handoff: findings with evidence grades, original tools that run today, and an honest map of what custom maps would actually take.
+
+**What this isn't:** a PC port, a download of the game, or a working mod loader. No game code, decompiled output, assets, archives, or keys are here, and the tools work only on files you already have. The planner is offline, Tidegrid's road is made of in-game props, and custom geometry is gated twice. [FAQ.md](FAQ.md) answers the obvious questions plainly.
+
+**What runs today, with no game files at all:** the Rust toolkit and mod planner on synthetic examples, a differential probe against a library you compile yourself, the audit harness test suites, and log and registry checkers. [QUICKSTART.md](QUICKSTART.md) has the exact commands and real output, and the quickstart records a clean-copy run of all of them.
+
+Two findings are already upstream: [PR #289](https://github.com/larp-more-better/larp-more-better/pull/289) and [issue #290](https://github.com/larp-more-better/larp-more-better/issues/290). If you want to help, the most valuable single experiment is testing whether VISE's loose-file VFS registers a new streaming asset on current larp-more-better. The second is building the mod manager's executor.
+
+| Versions behind the findings | |
+|---|---|
+| Runtime tested | larp-more-better v0.6.3 and v0.7.0-hotfix2, plus a bare build from the v0.6.3 source tag |
+| Other runtime | CNF Larp v1.3.1, for comparison and save import |
+| Scripting | ViceHook v0.13.0; Tidegrid ran through its Lua |
+| Dates | December 17–18, 2026; counts are snapshots and say so |
 
 ## Start here
 
+0. [QUICKSTART.md](QUICKSTART.md) and [FAQ.md](FAQ.md) — run something first, then read.
 1. [decompilation-findings.md](decompilation-findings.md) — the full record of the code work: the verified function map, the 38 failures, dispatchers and VM hypotheses, the security reading, the import seams, differential probing, archives, and the catalog, each graded measured, inferred, or hypothesis.
 2. [tree-b.md](tree-b.md) — how far the parity experiment actually got before it stopped: 50 of 360,773 manifest rows moved, 18 routines verified by differential probing with case counts per routine, the five semantic bugs the probe caught, and why playing the runtime ended the idea.
 3. [findings.md](findings.md) — what we actually learned, each claim with its evidence and limits, including the claims that collapsed.

@@ -10,7 +10,7 @@ Manifests, scripts, prop arrangements, config patches, conflict detection, load 
 
 Design notes from the findings:
 
-- **Schema from real mods, not demos.** Tree A's planner has the right strictness — strict parsing, deterministic ordering, three kinds of conflict detection — and the wrong schema: four hardcoded script IDs, grid tiles instead of world coordinates, untyped config, no file-existence checks. Rewrite the schema around Tidegrid-shaped mods; keep the refusal discipline.
+- **Schema from real mods, not demos.** The planner started demo-shaped; the second sweep rewrote it. Format 2 covers phased scripts, declared files verified by content hash, prop placements in world coordinates, typed config, and explicit overrides, with every conflict reported at once and dry-run install/uninstall plans. What's still missing is the executor and receipt format, a one-directory-per-mod layout, and dependencies — ordinary engineering, in that order.
 - **Conflicts are the product.** The runtime's whole story is filename dedupe. A loader that can say "these two mods want the same prop area, the same config key, the same script name — here's who wins and why" is already better than what exists.
 - **Safety from the audit.** Mods are code and data from strangers. Hash everything, declare capabilities in the manifest, refuse undeclared native code, log what loaded, and make uninstall provably complete. The audit harness's habits — closed vocabularies, residuals that aren't passes, receipts — transfer directly.
 - **Companion tool first.** The runtime's authors want small well-tested PRs and accurate triage, not a mod system dropped on them. A loader that reduces their pain arrives as a companion; hooks come after the name is earned.
@@ -25,4 +25,4 @@ Even with perfect injection, someone must produce valid map, drawable, texture, 
 
 ## Sequencing that respects the authors
 
-Their rules reward evidence: search issues first, exact version and hardware and logs, one focused change per PR, before/after numbers, honest cache statements, only check boxes you actually ran. Precise bug reports are the rarest currency in a days-old project flooded with logless issues. Earn the name with those, then propose hooks, then build the loader in the open. The upstream package has the opening moves ready.
+Their rules reward evidence: search issues first, exact version and hardware and logs, one focused change per PR, before/after numbers, honest cache statements, only check boxes you actually ran. Precise bug reports are the rarest currency in a days-old project flooded with logless issues. Earn the name with those, then propose hooks, then build the loader in the open. The opening moves are already upstream: [PR #289](https://github.com/larp-more-better/larp-more-better/pull/289) and [issue #290](https://github.com/larp-more-better/larp-more-better/issues/290).

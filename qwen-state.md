@@ -4,12 +4,12 @@ Counts below come from a read-only ledger query on 2026-12-18, aggregates only. 
 
 ## Where it stands
 
-- **233,289 files** inventoried with hashes and formats; 1 dispositioned as code-reviewed, the rest pending. That ratio is honest, not alarming — most files are cache and data cohorts that close in bulk once their cohort job runs.
+- **233,289 files** header-checked by magic bytes (the 46 PE files were hashed and examined in depth); 1 dispositioned as code-reviewed, the rest pending. That ratio is honest, not alarming — most files are cache and data cohorts that close in bulk once their cohort job runs.
 - **6,600 jobs**: 19 done, 1 escalated, 6,580 queued. The queue is dominated by 6,387 queued review batches, then archives (84), scripts, vendor and Xbox DLLs, loose files, and cohorts. A daily scheduled task runs it overnight, refuses to run while a game is up, and stops by morning. It's resumable, and a stop file halts it between jobs.
-- **Functions**: 353,010 across four binaries, all decompiled locally, 39 decompile failures, 67 actually reviewed. The title alone is 345,805 functions, of which **114 carry any signal score and 19 have been reviewed**. Across everything, 328 functions score above zero and 94 score 50 or more. Risk-ordered reading means the scariest functions went first, so 19/114 is better than it sounds and still nowhere near done.
+- **Functions**: 353,010 across four binaries, decompiled locally with 39 failures in total, 67 actually reviewed. The title's ledger row count is 345,805 — 345,767 decompiled plus 38 failures; adding the 14,202 skipped thunks and externals gives Ghidra's 360,007, and functions Ghidra missed bring the reconciled manifest to 360,773 starts (see decompilation-findings.md). Of the title's functions, of which **114 carry any signal score and 19 have been reviewed**. Across everything, 328 functions score above zero and 94 score 50 or more. Risk-ordered reading means the scariest functions went first, so 19/114 is better than it sounds and still nowhere near done.
 - **Verdicts so far**: 19 accepted reviews, 42 function reviews (32 signal-explained, 10 ordinary), everything clean with named limits. The escalated job is parked as "unreadable for now," not failed.
-- **Claim checker**: 761 claims judged, 642 grounded, 89 ungrounded, 5 mangled.
-- **Hint labels**: 132, including 38 decompile-failure recoveries, 63 jump-table reviews, and 2 VM-stub hypotheses that review didn't support at the confidence originally claimed.
+- **Claim checker**: 761 claims judged as of 2026-12-18: 642 grounded, 89 ungrounded, 5 mangled, and the remaining 25 in the checker's partial/inconclusive/unchecked categories, which never read as verified. An earlier snapshot quoted elsewhere (53 ungrounded and 5 mangled of 605) predates this one.
+- **Hint labels**: 132 in total — 29 the ledger inferred itself, plus 103 imported hints: 38 decompile-failure recoveries, 63 jump-table reviews, and 2 VM-stub hypotheses that review didn't support at the confidence originally claimed.
 - **Calibration**: built, never armed. Both tables are empty. Qwen's miss rate is unknown.
 - **Archives**: 79 files, 223.52 GB, header-checked, never opened. One named residual: the missing earlier wrapper, which survives only as a published hash. Neighbors being clean is context, not closure.
 

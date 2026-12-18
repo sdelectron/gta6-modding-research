@@ -113,7 +113,7 @@ earn, so the rest stayed out:
 - **The claim checker and the private audit verifier** solve audit problems:
   grounding a model's assertions against a fact store, byte-range
   accounting, denominator reconciliation. Strong engineering, wrong
-  project. If they're shown to anyone, it's as evidence of how the work was done, not as a contribution.
+  project. They now ship in `../harness/` as evidence of how the work was done, not as an upstream contribution.
 - **`binding_review.rs`** compares a larp binding log against a private
   local runtime's log format. Half of its input doesn't exist upstream,
   and `log_check.py` supersedes the half that does.
