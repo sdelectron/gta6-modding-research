@@ -8,3 +8,6 @@ license.workspace = true
 
 [lints]
 workspace = true
+
+[dependencies]
+parity-verify = { path = "../parity-verify" }

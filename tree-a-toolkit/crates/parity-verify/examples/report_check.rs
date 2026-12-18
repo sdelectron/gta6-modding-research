@@ -182,8 +182,16 @@ mod tests {
     }
     #[test]
     fn explicit_not_run() {
-        assert!(check(M, D, &O.replace("1\t1\t0\tOFFLINE_OK", "0\t0\t0\tNOT_RUN"), 2)
-            .unwrap_err().contains("untested=1"));
+        assert!(
+            check(
+                M,
+                D,
+                &O.replace("1\t1\t0\tOFFLINE_OK", "0\t0\t0\tNOT_RUN"),
+                2
+            )
+            .unwrap_err()
+            .contains("untested=1")
+        );
     }
     #[test]
     fn no_offline_cases() {

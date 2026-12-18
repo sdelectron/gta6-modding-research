@@ -1,0 +1,4 @@
+# Synthetic example data invented for this repository. Not a game asset,
+# not in any game's format; the planner only hashes these bytes.
+cycle = sunset
+warmth = 1.25

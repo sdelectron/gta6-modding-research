@@ -5,14 +5,20 @@ This package lets someone with more time or a bigger AI budget pick up exactly w
 ## Start here
 
 1. [decompilation-findings.md](decompilation-findings.md) — the full record of the code work: the verified function map, the 38 failures, dispatchers and VM hypotheses, the security reading, the import seams, differential probing, archives, and the catalog, each graded measured, inferred, or hypothesis.
-2. [findings.md](findings.md) — what we actually learned, each claim with its evidence and limits, including the claims that collapsed.
-3. [road-ahead.md](road-ahead.md) — the mod-loader distances, the cheap VISE experiment that should come first, and a loader v1 design.
-4. [fleet-and-timeline.md](fleet-and-timeline.md) — who did what, and what that division of labor got right and wrong.
-5. [methods.md](methods.md) — reproducible techniques: differential probing, import reconciliation, calibration, the audit ledger, the teaching loop, and the council format.
-6. [qwen-state.md](qwen-state.md) — the local audit queue's verified state and what a bigger budget would change.
-7. [tree-a-toolkit/](tree-a-toolkit/) — the original Rust toolkit: type-enforced audit pipeline, offline verification checkers, mod manifest planner, safety scanner, and CLI. `cargo test --offline` in that folder is the quick start.
-8. [tools/](tools/) — smaller original tools from the same work: a runtime log checker, an import-registry snapshot/diff, and a fresh-install smoke-test protocol (its launcher script is honestly marked as not yet live-tested).
-9. [skills/](skills/) — the sanitized audit skills written for the local model.
+2. [tree-b.md](tree-b.md) — how far the parity experiment actually got before it stopped: 50 of 360,773 manifest rows moved, 18 routines verified by differential probing with case counts per routine, the five semantic bugs the probe caught, and why playing the runtime ended the idea.
+3. [findings.md](findings.md) — what we actually learned, each claim with its evidence and limits, including the claims that collapsed.
+4. [road-ahead.md](road-ahead.md) — the mod-loader distances, the cheap VISE experiment that should come first, and a loader v1 design.
+5. [fleet-and-timeline.md](fleet-and-timeline.md) — who did what, and what that division of labor got right and wrong.
+6. [methods.md](methods.md) — reproducible techniques: differential probing, import reconciliation, calibration, the audit ledger, the teaching loop, and the council format.
+7. [qwen-state.md](qwen-state.md) — the local audit queue's verified state and what a bigger budget would change.
+8. [tree-a-toolkit/](tree-a-toolkit/) — the original Rust toolkit: type-enforced audit pipeline, offline verification checkers, mod manifest planner, safety scanner, and CLI. `cargo test --offline` in that folder is the quick start.
+9. [tools/](tools/) — smaller original tools from the same work: a runtime log checker, an import-registry snapshot/diff, a fresh-install smoke-test protocol, generalized checkers, and Windows memory tests.
+10. [harness/](harness/) — the audit harness itself: ledger, whitelisted runner, claim checker, fact warehouse, calibration design, Ghidra scripts, and review viewer, generalized behind a config file.
+11. [probe/](probe/) — differential probing as a runnable technique, with a synthetic reference you compile yourself and a deliberately buggy candidate.
+12. [examples/tidegrid/](examples/tidegrid/) — the worked example: a manifest and Lua script that put a drivable road in the game through ViceHook.
+13. [scripts/](scripts/) — the council viewer and TypePatch evaluation fixtures.
+14. [inventory.md](inventory.md) — what the second sweep considered, what shipped, and what stayed out with reasons.
+15. [skills/](skills/) — the sanitized audit skills written for the local model.
 
 ## The short version
 

@@ -1,0 +1,3 @@
+# Synthetic example data invented for this repository. The placements in
+# marina_props.mod are made-up coordinates, not anywhere in any game.
+layout = marina_props

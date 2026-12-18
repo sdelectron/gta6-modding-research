@@ -44,8 +44,20 @@ pub struct Finding {
 impl fmt::Display for Finding {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self.line {
-            Some(l) => write!(f, "[{:?}] {}:{l}: {}", self.kind, self.path.display(), self.detail),
-            None => write!(f, "[{:?}] {}: {}", self.kind, self.path.display(), self.detail),
+            Some(l) => write!(
+                f,
+                "[{:?}] {}:{l}: {}",
+                self.kind,
+                self.path.display(),
+                self.detail
+            ),
+            None => write!(
+                f,
+                "[{:?}] {}: {}",
+                self.kind,
+                self.path.display(),
+                self.detail
+            ),
         }
     }
 }
@@ -124,7 +136,10 @@ pub fn shannon_entropy(bytes: &[u8]) -> f64 {
 fn builtin_patterns() -> Vec<(&'static str, String)> {
     vec![
         ("decompiler_export_header", ["=== FUNC", "TION "].concat()),
-        ("local_only_marker", ["LOCAL_ONLY_DO_NOT_", "DISTRIBUTE"].concat()),
+        (
+            "local_only_marker",
+            ["LOCAL_ONLY_DO_NOT_", "DISTRIBUTE"].concat(),
+        ),
     ]
 }
 
@@ -133,9 +148,12 @@ fn builtin_patterns() -> Vec<(&'static str, String)> {
 /// so public CI still runs the generic checks.
 pub fn load_deny_patterns(path: &Path) -> Vec<String> {
     match fs::read_to_string(path) {
-        Ok(text) => text.lines().map(|l| l.trim())
+        Ok(text) => text
+            .lines()
+            .map(|l| l.trim())
             .filter(|l| !l.is_empty() && !l.starts_with('#'))
-            .map(|l| l.to_string()).collect(),
+            .map(|l| l.to_string())
+            .collect(),
         Err(_) => Vec::new(),
     }
 }
@@ -228,7 +246,10 @@ pub fn scan_directory(root: &Path, cfg: &ScanConfig) -> ScanReport {
                     path: rel.clone(),
                     line: None,
                     kind: FindingKind::HighEntropy,
-                    detail: format!("Shannon entropy {ent:.2} bits/byte >= {:.2}", cfg.max_entropy),
+                    detail: format!(
+                        "Shannon entropy {ent:.2} bits/byte >= {:.2}",
+                        cfg.max_entropy
+                    ),
                 });
             }
         }
@@ -297,9 +318,21 @@ mod tests {
 
         let rep = scan_directory(&dir, &ScanConfig::default());
         assert!(!rep.passed());
-        assert!(rep.findings.iter().any(|f| f.kind == FindingKind::ForbiddenExtension));
-        assert!(rep.findings.iter().any(|f| f.kind == FindingKind::ForbiddenPattern));
-        assert!(rep.findings.iter().any(|f| f.kind == FindingKind::HighEntropy));
+        assert!(
+            rep.findings
+                .iter()
+                .any(|f| f.kind == FindingKind::ForbiddenExtension)
+        );
+        assert!(
+            rep.findings
+                .iter()
+                .any(|f| f.kind == FindingKind::ForbiddenPattern)
+        );
+        assert!(
+            rep.findings
+                .iter()
+                .any(|f| f.kind == FindingKind::HighEntropy)
+        );
         let _ = fs::remove_dir_all(&dir);
     }
 }

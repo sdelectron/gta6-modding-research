@@ -1,0 +1,45 @@
+{
+  "audit_root": "D:/audit-work",
+  "roots": {
+    "target": "D:/path/to/build-you-supply",
+    "wrapper": "D:/path/to/wrapper"
+  },
+  "deny_substrings": [
+    "\\\\out-of-scope-tool.exe"
+  ],
+  "skills_dir": "./skills",
+  "ghidra_headless": "D:/Tools/ghidra/support/analyzeHeadless.bat",
+  "ghidra_home": "D:/Tools/ghidra",
+  "model_url": "http://127.0.0.1:8099",
+  "model": "local-model",
+  "model_path": "D:/models/your-model.gguf",
+  "llama_server": "D:/llama.cpp/llama-server.exe",
+  "wrapper_exe": "D:/path/to/wrapper/bin/wrapper.exe",
+  "wrapper_root": "D:/path/to/wrapper",
+  "extra_magics": [
+    [
+      "ABCD",
+      "ABCD archive"
+    ]
+  ],
+  "opaque_formats": [
+    "ABCD archive",
+    "unknown-binary"
+  ],
+  "cohort_only_formats": [
+    "PNG",
+    "JPEG",
+    "DDS",
+    "empty",
+    "text"
+  ],
+  "named_rules": [
+    {
+      "pattern": "wrapper\\.exe$",
+      "priority": 12,
+      "skill": "native-pe",
+      "depth": "FULL_DECOMPILE",
+      "question": "Does the network sandbox do what its strings claim, what can it load and from where, and is any file collection or upload reachable?"
+    }
+  ]
+}

@@ -14,6 +14,7 @@ USAGE:\n  \
   audit-cli --help\n  \
   audit-cli validate-mod <manifest...>\n  \
   audit-cli plan-mods [--enabled|--disabled] <manifest...>\n  \
+  audit-cli plan-install [--disabled] <target_dir> <manifest...>\n  \
   audit-cli verify-manifest <manifest.tsv> <root_dir>\n  \
   audit-cli verify-bytes <spans.tsv> <expected_start> <expected_end_excl>\n  \
   audit-cli check-claims <facts.tsv> <claims.tsv>\n  \
@@ -32,7 +33,8 @@ fn parse_u64_auto(s: &str) -> Result<u64, String> {
     if let Some(hex) = t.strip_prefix("0x").or_else(|| t.strip_prefix("0X")) {
         u64::from_str_radix(hex, 16).map_err(|_| format!("invalid hex '{t}'"))
     } else {
-        t.parse::<u64>().map_err(|_| format!("invalid integer '{t}'"))
+        t.parse::<u64>()
+            .map_err(|_| format!("invalid integer '{t}'"))
     }
 }
 
@@ -79,6 +81,48 @@ fn parse_denominators_tsv(text: &str) -> Result<parity_verify::AuditDenominators
     })
 }
 
+/// Load manifests from disk, keeping I/O errors (exit 2) apart from
+/// manifests the planner refused (exit 1).
+fn load_packages(paths: &[&String]) -> Result<Vec<mod_planner::ModPackage>, ExitCode> {
+    let mut packages = Vec::new();
+    for path in paths {
+        match mod_planner::load_package(Path::new(path)) {
+            Ok(pkg) => packages.push(pkg),
+            Err(e @ mod_planner::PlanError::Io(_)) => {
+                eprintln!("IO_ERROR\t{e}");
+                return Err(ExitCode::from(2));
+            }
+            Err(e) => {
+                eprintln!("FAIL\t{path}\t{e}");
+                return Err(ExitCode::from(1));
+            }
+        }
+    }
+    Ok(packages)
+}
+
+/// Print file problems and unverified streams for every package. Returns
+/// false when a declared file is missing or does not hash to its declared
+/// digest; a stream with no source file is named but does not fail the run,
+/// because the planner never claimed to have checked it.
+fn report_files(packages: &[mod_planner::ModPackage]) -> bool {
+    let mut ok = true;
+    for pkg in packages {
+        let report = mod_planner::verify_mod_files(&pkg.manifest, &pkg.root);
+        for issue in &report.issues {
+            eprintln!("FILE_ISSUE\t{issue}");
+            ok = false;
+        }
+        for stream in &report.unverified_streams {
+            println!(
+                "UNVERIFIED\t{}\tstream {stream} declares a digest but no source file",
+                report.mod_id
+            );
+        }
+    }
+    ok
+}
+
 fn run(args: &[String]) -> ExitCode {
     if args.is_empty() || matches!(args[0].as_str(), "-h" | "--help" | "help") {
         print_help();
@@ -93,30 +137,46 @@ fn run(args: &[String]) -> ExitCode {
             }
             let mut ok = true;
             for p in &args[1..] {
-                match fs::read_to_string(p) {
-                    Ok(txt) => match mod_planner::parse_manifest(&txt) {
-                        Ok(m) => println!(
-                            "OK\t{}\tid={}\tformat={}\tpriority={}\tscripts={}\tcells={}\tstreams={}",
-                            p,
-                            m.id,
-                            m.format_version,
-                            m.priority,
-                            m.scripts.len(),
-                            m.props.as_ref().map_or(0, |pr| pr.tiles.len()),
-                            m.stream_overrides.len()
-                        ),
-                        Err(e) => {
-                            eprintln!("FAIL\t{p}\t{e}");
-                            ok = false;
-                        }
-                    },
-                    Err(e) => {
-                        eprintln!("IO_ERROR\t{p}\t{e}");
+                let pkg = match mod_planner::load_package(Path::new(p)) {
+                    Ok(pkg) => pkg,
+                    Err(e @ mod_planner::PlanError::Io(_)) => {
+                        eprintln!("IO_ERROR\t{e}");
                         return ExitCode::from(2);
                     }
+                    Err(e) => {
+                        eprintln!("FAIL\t{p}\t{e}");
+                        ok = false;
+                        continue;
+                    }
+                };
+                let m = &pkg.manifest;
+                let files = mod_planner::verify_mod_files(m, &pkg.root);
+                for issue in &files.issues {
+                    eprintln!("FILE_ISSUE\t{issue}");
                 }
+                if !files.is_ok() {
+                    ok = false;
+                }
+                println!(
+                    "{}\t{}\tid={}\tformat={}\tpriority={}\tscripts={}\tcells={}\tprops={}\tfiles_verified={}\tstreams={}\tunverified_streams={}",
+                    if files.is_ok() { "OK" } else { "FAIL" },
+                    p,
+                    m.id,
+                    m.format_version,
+                    m.priority,
+                    m.scripts.len(),
+                    m.props.as_ref().map_or(0, |pr| pr.tiles.len()),
+                    m.placements.len(),
+                    files.verified.len(),
+                    m.stream_overrides.len(),
+                    files.unverified_streams.len()
+                );
             }
-            if ok { ExitCode::SUCCESS } else { ExitCode::from(1) }
+            if ok {
+                ExitCode::SUCCESS
+            } else {
+                ExitCode::from(1)
+            }
         }
         "plan-mods" => {
             let mut enabled = false;
@@ -125,36 +185,147 @@ fn run(args: &[String]) -> ExitCode {
                 match a.as_str() {
                     "--enabled" => enabled = true,
                     "--disabled" => enabled = false,
-                    other => files.push(other),
+                    _ => files.push(a),
                 }
             }
-            let mut raws = Vec::new();
-            for f in files {
-                match fs::read_to_string(f) {
-                    Ok(t) => raws.push(t),
-                    Err(e) => {
+            if !enabled {
+                // The off-switch does not parse anything, so a broken mod
+                // cannot stop somebody from turning mods off. The paths
+                // still have to exist, which catches typos.
+                for f in &files {
+                    if let Err(e) = fs::read_to_string(f) {
                         eprintln!("IO_ERROR\t{f}\t{e}");
                         return ExitCode::from(2);
                     }
                 }
+                println!(
+                    "PLAN\tenabled=false\tmods=0\tcells=0\tconfig_keys=0\tfiles=0\tstream_overrides=0"
+                );
+                return ExitCode::SUCCESS;
             }
-            match mod_planner::build_load_plan(enabled, &raws) {
+            let packages = match load_packages(&files) {
+                Ok(p) => p,
+                Err(code) => return code,
+            };
+            if !report_files(&packages) {
+                return ExitCode::from(1);
+            }
+            let manifests: Vec<_> = packages.iter().map(|p| p.manifest.clone()).collect();
+            match mod_planner::build_load_plan_from_manifests(true, &manifests) {
                 Ok(plan) => {
                     println!(
-                        "PLAN\tenabled={}\tmods={}\tcells={}\tconfig_keys={}\tstream_overrides={}",
+                        "PLAN\tenabled={}\tmods={}\tcells={}\tprops={}\tconfig_keys={}\tfiles={}\tstream_overrides={}",
                         plan.enabled,
                         plan.ordered_mods.len(),
                         plan.occupied_cells.len(),
+                        plan.placements.len(),
                         plan.merged_config.len(),
+                        plan.files.len(),
                         plan.stream_table.len()
                     );
                     if !plan.ordered_mods.is_empty() {
                         println!("ORDER\t{}", plan.ordered_mods.join(","));
                     }
+                    for r in &plan.resolved_overrides {
+                        println!(
+                            "OVERRIDE\t{}\twon by {} over {}",
+                            r.resource,
+                            r.winner,
+                            r.overridden.join(",")
+                        );
+                    }
                     ExitCode::SUCCESS
                 }
                 Err(e) => {
                     eprintln!("PLAN_REJECTED\t{e}");
+                    ExitCode::from(1)
+                }
+            }
+        }
+        "plan-install" => {
+            // A dry run over a target the caller picks. Nothing here writes
+            // to that target, and the uninstall reversal prints with it so
+            // the two can be read together.
+            let mut enabled = true;
+            let mut rest = Vec::new();
+            for a in &args[1..] {
+                match a.as_str() {
+                    "--enabled" => enabled = true,
+                    "--disabled" => enabled = false,
+                    _ => rest.push(a),
+                }
+            }
+            if rest.len() < 2 {
+                eprintln!("usage: audit-cli plan-install [--disabled] <target_dir> <manifest...>");
+                return ExitCode::from(2);
+            }
+            let (target, manifests) = rest.split_first().expect("length checked");
+            let packages = if enabled {
+                match load_packages(manifests) {
+                    Ok(p) => p,
+                    Err(code) => return code,
+                }
+            } else {
+                Vec::new()
+            };
+            match mod_planner::plan_install(enabled, &packages, Path::new(target)) {
+                Ok(plan) => {
+                    println!(
+                        "DRY_RUN\tenabled={}\ttarget={}\tmods={}\tdirectories={}\toperations={}",
+                        plan.enabled,
+                        target,
+                        plan.ordered_mods.len(),
+                        plan.directories_to_create.len(),
+                        plan.operations.len()
+                    );
+                    if !plan.ordered_mods.is_empty() {
+                        println!("ORDER\t{}", plan.ordered_mods.join(","));
+                    }
+                    for dir in &plan.directories_to_create {
+                        println!("MKDIR\t{dir}");
+                    }
+                    for op in &plan.operations {
+                        match &op.action {
+                            mod_planner::InstallAction::Create => println!(
+                                "CREATE\t{}\t{}\t{} bytes\tsha256={}",
+                                op.mod_id, op.destination, op.bytes, op.sha256
+                            ),
+                            mod_planner::InstallAction::Replace { backup, .. } => println!(
+                                "REPLACE\t{}\t{}\t{} bytes\tsha256={}\tbackup={backup}",
+                                op.mod_id, op.destination, op.bytes, op.sha256
+                            ),
+                            mod_planner::InstallAction::AlreadyPresent => println!(
+                                "ALREADY_PRESENT\t{}\t{}\tidentical bytes already there, left alone",
+                                op.mod_id, op.destination
+                            ),
+                        }
+                    }
+                    let uninstall = mod_planner::plan_uninstall(&plan);
+                    println!("UNINSTALL\tsteps={}", uninstall.steps.len());
+                    for step in &uninstall.steps {
+                        match step {
+                            mod_planner::UninstallStep::Remove { destination, .. } => {
+                                println!("REMOVE\t{destination}");
+                            }
+                            mod_planner::UninstallStep::RestoreBackup {
+                                destination,
+                                backup,
+                                ..
+                            } => {
+                                println!("RESTORE\t{destination}\tfrom {backup}");
+                            }
+                            mod_planner::UninstallStep::LeaveUntouched { destination, .. } => {
+                                println!("LEAVE\t{destination}\tpredated the install");
+                            }
+                        }
+                    }
+                    for dir in &uninstall.directories_to_remove_if_empty {
+                        println!("RMDIR_IF_EMPTY\t{dir}");
+                    }
+                    ExitCode::SUCCESS
+                }
+                Err(e) => {
+                    eprintln!("INSTALL_REJECTED\t{e}");
                     ExitCode::from(1)
                 }
             }
@@ -188,11 +359,17 @@ fn run(args: &[String]) -> ExitCode {
             for iss in &rep.issues {
                 eprintln!("ISSUE\t{iss:?}");
             }
-            if rep.is_ok() { ExitCode::SUCCESS } else { ExitCode::from(1) }
+            if rep.is_ok() {
+                ExitCode::SUCCESS
+            } else {
+                ExitCode::from(1)
+            }
         }
         "verify-bytes" => {
             if args.len() != 4 {
-                eprintln!("usage: audit-cli verify-bytes <spans.tsv> <expected_start> <expected_end_excl>");
+                eprintln!(
+                    "usage: audit-cli verify-bytes <spans.tsv> <expected_start> <expected_end_excl>"
+                );
                 return ExitCode::from(2);
             }
             let txt = match fs::read_to_string(&args[1]) {
@@ -226,7 +403,11 @@ fn run(args: &[String]) -> ExitCode {
                 rep.out_of_bounds_spans.len(),
                 rep.is_complete()
             );
-            if rep.is_complete() { ExitCode::SUCCESS } else { ExitCode::from(1) }
+            if rep.is_complete() {
+                ExitCode::SUCCESS
+            } else {
+                ExitCode::from(1)
+            }
         }
         "check-claims" => {
             if args.len() != 3 {
@@ -275,7 +456,11 @@ fn run(args: &[String]) -> ExitCode {
                 "CLAIMS\ttotal={}\tgrounded={}\tungrounded={}\tstale_scope={}\tmalformed={}",
                 rep.total_claims, rep.grounded, rep.ungrounded, rep.stale_scope, rep.malformed
             );
-            if rep.all_grounded() { ExitCode::SUCCESS } else { ExitCode::from(1) }
+            if rep.all_grounded() {
+                ExitCode::SUCCESS
+            } else {
+                ExitCode::from(1)
+            }
         }
         "summary" => {
             if args.len() != 2 {
@@ -351,8 +536,14 @@ fn run(args: &[String]) -> ExitCode {
                     }
                 }
             }
-            println!("PARKED\tescalated-unreadable={unreadable}\tescalated-suspicious={suspicious}");
-            if ok { ExitCode::SUCCESS } else { ExitCode::from(1) }
+            println!(
+                "PARKED\tescalated-unreadable={unreadable}\tescalated-suspicious={suspicious}"
+            );
+            if ok {
+                ExitCode::SUCCESS
+            } else {
+                ExitCode::from(1)
+            }
         }
         "safety-scan" => {
             if args.len() != 2 {
@@ -364,7 +555,11 @@ fn run(args: &[String]) -> ExitCode {
                 &safety_gate::ScanConfig::default(),
             );
             print!("{}", rep.format_human_report());
-            if rep.passed() { ExitCode::SUCCESS } else { ExitCode::from(1) }
+            if rep.passed() {
+                ExitCode::SUCCESS
+            } else {
+                ExitCode::from(1)
+            }
         }
         other => {
             eprintln!("unknown subcommand '{other}'. Run `audit-cli --help`.");

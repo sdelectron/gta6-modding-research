@@ -21,7 +21,7 @@ Both commands **must** exit `0` (`Verdict: PASS`, `Findings: 0`).
 | `crates/mod-planner/` | Grown from Astra's `layout_plan` prototype; extended to format-2 manifests (scripts, relative prop arrangements, config patches, virtual stream overrides, deterministic load ordering, off-switch baseline restoration). **Conceptually informed** by reading `larp-more-better`'s GPL-3.0 mod-loading phase architecture (early vs post-init separation, explicit off-switch), with **zero code copied or derived** | Grown from internal prototype + independent clean-room design (see License note below) |
 | `crates/safety-gate/` | Original static repository scanner (forbidden extensions, file size cap, Shannon entropy check, dynamic pattern rules) | Original clean-room |
 | `crates/audit-cli/` | Original CLI tying all four crates together with `--help` and script-friendly exit codes | Original clean-room |
-| `examples/mods/` | 100% invented synthetic example manifests (`harbor_strip.mod`, `sunset_weather.mod`) with zero game assets or real coordinates | Original synthetic fixtures |
+| `examples/mods/` | 100% invented synthetic example mods (`harbor_strip`, `sunset_weather`, `marina_props`, including the small text files their manifests declare and hash) with zero game assets or real coordinates | Original synthetic fixtures |
 | `README.md`, `ARCHITECTURE.md`, `CONTRIBUTING.md`, `.github/ISSUE_TEMPLATE/*.md`, `docs/STARTER_ISSUES.md` | Original documentation written in our own words; methods only, zero game material | Original documentation |
 | `licenses/` | MIT and Apache-2.0 texts | Standard license templates |
 

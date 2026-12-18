@@ -19,6 +19,9 @@ version = "0.1.0"
 [[package]]
 name = "mod-planner"
 version = "0.1.0"
+dependencies = [
+ "parity-verify",
+]
 
 [[package]]
 name = "parity-verify"

@@ -26,8 +26,8 @@ const K: [u32; 64] = [
 
 pub fn sha256_bytes(data: &[u8]) -> [u8; 32] {
     let mut h: [u32; 8] = [
-        0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a,
-        0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19,
+        0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab,
+        0x5be0cd19,
     ];
     let bit_len = (data.len() as u64).wrapping_mul(8);
     let mut msg = Vec::with_capacity(((data.len() + 9 + 63) / 64) * 64);
@@ -154,7 +154,10 @@ pub fn parse_manifest_tsv(text: &str) -> Result<Vec<ManifestEntry>, String> {
         }
         let cols: Vec<&str> = line.split('\t').collect();
         if cols.len() != 3 {
-            return Err(format!("line {}: expected 3 tab-separated columns", idx + 1));
+            return Err(format!(
+                "line {}: expected 3 tab-separated columns",
+                idx + 1
+            ));
         }
         let expected_bytes = cols[1]
             .parse::<u64>()
@@ -339,7 +342,8 @@ pub fn parse_byte_spans_tsv(text: &str) -> Result<Vec<ByteSpan>, String> {
         if let Some(hex) = t.strip_prefix("0x").or_else(|| t.strip_prefix("0X")) {
             u64::from_str_radix(hex, 16).map_err(|_| format!("invalid hex '{t}'"))
         } else {
-            t.parse::<u64>().map_err(|_| format!("invalid number '{t}'"))
+            t.parse::<u64>()
+                .map_err(|_| format!("invalid number '{t}'"))
         }
     }
     let mut out = Vec::new();
@@ -353,7 +357,10 @@ pub fn parse_byte_spans_tsv(text: &str) -> Result<Vec<ByteSpan>, String> {
         }
         let cols: Vec<&str> = line.split('\t').collect();
         if cols.len() < 3 {
-            return Err(format!("line {}: expected start\\tend_excl\\tlabel", idx + 1));
+            return Err(format!(
+                "line {}: expected start\\tend_excl\\tlabel",
+                idx + 1
+            ));
         }
         out.push(ByteSpan {
             start: parse_num(cols[0])?,
@@ -408,10 +415,7 @@ impl ClaimCheckReport {
     }
 }
 
-pub fn check_claims_against_facts(
-    facts: &[FactRecord],
-    claims: &[ClaimInput],
-) -> ClaimCheckReport {
+pub fn check_claims_against_facts(facts: &[FactRecord], claims: &[ClaimInput]) -> ClaimCheckReport {
     let mut exact = BTreeSet::new();
     let mut by_triple: BTreeMap<(&str, &str, &str), BTreeSet<&str>> = BTreeMap::new();
     for f in facts {
@@ -485,7 +489,10 @@ pub fn parse_quads_tsv(text: &str) -> Result<Vec<FactRecord>, String> {
         }
         let cols: Vec<&str> = line.split('\t').collect();
         if cols.len() != 4 {
-            return Err(format!("line {}: expected 4 columns (scope_id\\tsubject\\tpredicate\\tobject)", idx + 1));
+            return Err(format!(
+                "line {}: expected 4 columns (scope_id\\tsubject\\tpredicate\\tobject)",
+                idx + 1
+            ));
         }
         out.push(FactRecord {
             scope_id: cols[0].to_owned(),
@@ -605,15 +612,31 @@ mod tests {
     #[test]
     fn byte_accounting_passes_exact_and_catches_gap_overlap_and_oob_fixtures() {
         let exact = vec![
-            ByteSpan { start: 0x1000, end_excl: 0x1040, label: "fn_a".into() },
-            ByteSpan { start: 0x1040, end_excl: 0x1100, label: "fn_b".into() },
+            ByteSpan {
+                start: 0x1000,
+                end_excl: 0x1040,
+                label: "fn_a".into(),
+            },
+            ByteSpan {
+                start: 0x1040,
+                end_excl: 0x1100,
+                label: "fn_b".into(),
+            },
         ];
         assert!(check_byte_ranges(0x1000, 0x1100, &exact).is_complete());
 
         // Failing fixture 1: 16-byte gap
         let with_gap = vec![
-            ByteSpan { start: 0x1000, end_excl: 0x1030, label: "fn_a".into() },
-            ByteSpan { start: 0x1040, end_excl: 0x1100, label: "fn_b".into() },
+            ByteSpan {
+                start: 0x1000,
+                end_excl: 0x1030,
+                label: "fn_a".into(),
+            },
+            ByteSpan {
+                start: 0x1040,
+                end_excl: 0x1100,
+                label: "fn_b".into(),
+            },
         ];
         let rep = check_byte_ranges(0x1000, 0x1100, &with_gap);
         assert!(!rep.is_complete());
@@ -621,17 +644,27 @@ mod tests {
 
         // Failing fixture 2: 8-byte overlap
         let with_overlap = vec![
-            ByteSpan { start: 0x1000, end_excl: 0x1048, label: "fn_a".into() },
-            ByteSpan { start: 0x1040, end_excl: 0x1100, label: "fn_b".into() },
+            ByteSpan {
+                start: 0x1000,
+                end_excl: 0x1048,
+                label: "fn_a".into(),
+            },
+            ByteSpan {
+                start: 0x1040,
+                end_excl: 0x1100,
+                label: "fn_b".into(),
+            },
         ];
         let rep = check_byte_ranges(0x1000, 0x1100, &with_overlap);
         assert!(!rep.is_complete());
         assert_eq!(rep.overlap_bytes, 8);
 
         // Failing fixture 3: out-of-bounds span
-        let oob = vec![
-            ByteSpan { start: 0x1000, end_excl: 0x1104, label: "fn_oob".into() },
-        ];
+        let oob = vec![ByteSpan {
+            start: 0x1000,
+            end_excl: 0x1104,
+            label: "fn_oob".into(),
+        }];
         let rep = check_byte_ranges(0x1000, 0x1100, &oob);
         assert!(!rep.is_complete());
         assert_eq!(rep.out_of_bounds_spans.len(), 1);
@@ -663,8 +696,16 @@ mod tests {
         let rep = verify_manifest(&dir, &entries);
         assert!(!rep.is_ok());
         assert_eq!(rep.passed_files, 1);
-        assert!(rep.issues.iter().any(|i| matches!(i, ManifestIssue::DigestMismatch { .. })));
-        assert!(rep.issues.iter().any(|i| matches!(i, ManifestIssue::MissingFile(_))));
+        assert!(
+            rep.issues
+                .iter()
+                .any(|i| matches!(i, ManifestIssue::DigestMismatch { .. }))
+        );
+        assert!(
+            rep.issues
+                .iter()
+                .any(|i| matches!(i, ManifestIssue::MissingFile(_)))
+        );
         let _ = fs::remove_dir_all(&dir);
     }
 

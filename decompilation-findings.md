@@ -73,7 +73,7 @@ Gemini built a probe that maps the original executable and calls real machine co
 - A shader parameter lookup must **continue to later tables** when an earlier entry fails flag or sentinel checks.
 - A streaming residency bitset wasn't a flat array at all, but a 503-bucket layout with a sentinel that sets a flag elsewhere.
 
-Eighteen functions ended up verified across 3,202 cases, and the case counts vary enough that the label flattens real differences: hashes and lookups got 150 to 692 cases each, while nine functions got fewer than ten, including a one-case zero stub. Those are smoke tests wearing the same badge. The verified set is leaf routines totaling a few thousand bytes against 99.9 MB of code, and the 32 compiled-but-unprobed functions remain unprobed precisely because they touch TLS, allocators, or globals. The method transfers — probing a runtime's handlers against documented contracts is a real technique — while the milestone doesn't. Record case counts beside status, always.
+Eighteen functions ended up verified across 3,202 cases, and the case counts vary enough that the label flattens real differences: hashes and lookups got 150 to 692 cases each, while nine functions got fewer than ten, including a one-case zero stub. Those are smoke tests wearing the same badge. The verified set is leaf routines totaling 1,695 bytes against 99.9 MB of code, and the 32 compiled-but-unprobed functions remain unprobed precisely because they touch TLS, allocators, or globals. The method transfers — probing a runtime's handlers against documented contracts is a real technique — while the milestone doesn't. Record case counts beside status, always.
 
 ## 7. Archives and streaming (measured inventory, unopened interiors)
 

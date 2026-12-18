@@ -1,0 +1,10 @@
+[workspace]
+members = [".", "synthetic-reference"]
+resolver = "2"
+[package]
+name = "differential-probe"
+version = "0.1.0"
+edition = "2021"
+license = "MIT OR Apache-2.0"
+description = "Compare your own exported library functions against a candidate implementation on identical inputs"
+[dependencies]
